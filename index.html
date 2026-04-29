@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fault Code Detail — Priority Waste</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* ─── SAMSARA FLEET HUB DESIGN TOKENS ─────────────────────────── */
+:root {
+  /* Core */
+  --bg:           #F5F6F8;
+  --surface:      #FFFFFF;
+  --surface-2:    #F9FAFB;
+  --border:       #E5E7EB;
+  --border-2:     #D1D5DB;
+
+  /* Text */
+  --text-primary:   #111827;
+  --text-secondary: #374151;
+  --text-muted:     #6B7280;
+  --text-faint:     #9CA3AF;
+
+  /* Brand */
+  --blue:         #3B82F6;
+  --blue-light:   #EFF6FF;
+  --blue-mid:     #BFDBFE;
+
+  /* Severity */
+  --mil:          #DC2626;
+  --mil-bg:       #FEF2F2;
+  --mil-border:   #FECACA;
+  --awl:          #D97706;
+  --awl-bg:       #FFFBEB;
+  --awl-border:   #FDE68A;
+  --rsl:          #7C3AED;
+  --rsl-bg:       #F5F3FF;
+  --rsl-border:   #DDD6FE;
+  --off:          #6B7280;
+  --off-bg:       #F9FAFB;
+  --off-border:   #E5E7EB;
+  --combo:        #BE185D;
+  --combo-bg:     #FDF2F8;
+  --combo-border: #FBCFE8;
+
+
+  --radius:       6px;
+  --radius-sm:    4px;
+  --shadow:       0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:    0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -1px rgba(0,0,0,.04);
+
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text-primary); font-size: 13px; line-height: 1.5; }
+
+/* ─── LAYOUT ───────────────────────────────────────────────────── */
+.layout { display: flex; min-height: 100vh; }
+
+/* ─── MAIN CONTENT ─────────────────────────────────────────────── */
+.main-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ─── TOP BAR ──────────────────────────────────────────────────── */
+.topbar {
+  height: var(--topbar-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.topbar-breadcrumb .crumb-current { color: var(--text-primary); font-weight: 500; }
+.topbar-breadcrumb .sep { color: var(--border-2); }
+
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.topbar-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 1px solid var(--border-2);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.12s;
+  font-family: var(--font);
+}
+.topbar-btn:hover { background: var(--bg); border-color: var(--border-2); }
+.topbar-btn.primary {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+.topbar-btn.primary:hover { background: #2563EB; }
+
+.topbar-btn svg { width: 13px; height: 13px; }
+
+/* ─── FILTER BAR ───────────────────────────────────────────────── */
+.filter-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.12s;
+  white-space: nowrap;
+  font-family: var(--font);
+}
+.filter-chip:hover { border-color: #9CA3AF; background: var(--bg); }
+.filter-chip.active {
+  background: var(--blue-light);
+  border-color: var(--blue);
+  color: var(--blue);
+  font-weight: 500;
+}
+.filter-chip svg { width: 12px; height: 12px; opacity: 0.6; }
+
+.filter-sep { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
+
+.date-input {
+  border: 1px solid var(--border-2);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 5px 9px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: var(--font);
+  outline: none;
+  cursor: pointer;
+}
+.date-input:focus { border-color: var(--blue); outline: 2px solid rgba(59,130,246,.15); }
+
+.apply-btn {
+  padding: 5px 13px;
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: background 0.12s;
+}
+.apply-btn:hover { background: #2563EB; }
+
+.filter-label { font-size: 11px; font-weight: 500; color: var(--text-muted); }
+
+/* ─── PAGE BODY ────────────────────────────────────────────────── */
+.page-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+
+/* ─── SUMMARY ROW ──────────────────────────────────────────────── */
+.summary-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.summary-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.summary-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.summary-card.c-total::before { background: var(--blue); }
+.summary-card.c-mil::before   { background: var(--mil); }
+.summary-card.c-awl::before   { background: var(--awl); }
+.summary-card.c-asset::before { background: #2563EB; }
+
+.summary-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 6px;
+}
+
+.summary-value {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.summary-card.c-total .summary-value { color: var(--blue); }
+.summary-card.c-mil   .summary-value { color: var(--mil); }
+.summary-card.c-awl   .summary-value { color: var(--awl); }
+.summary-card.c-asset .summary-value { color: #2563EB; }
+
+.summary-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.summary-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 10px;
+  margin-top: 6px;
+}
+
+.tag-blue-brand { background: var(--blue-light); color: var(--blue); }
+.tag-red    { background: var(--mil-bg); color: var(--mil); }
+.tag-amber  { background: var(--awl-bg); color: var(--awl); }
+.tag-blue   { background: #EFF6FF; color: #2563EB; }
+
+/* ─── METHODOLOGY BANNER ───────────────────────────────────────── */
+.method-banner {
+  background: var(--blue-light);
+  border: 1px solid var(--blue-mid);
+  border-left: 3px solid var(--blue);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: #1E3A5F;
+  line-height: 1.5;
+}
+.method-icon { font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+.method-text strong { font-weight: 600; }
+
+/* ─── SECTION CARD ─────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-title-row { display: flex; align-items: center; gap: 10px; }
+
+.card-report-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--blue);
+  background: var(--blue-light);
+  border: 1px solid var(--blue-mid);
+  padding: 2px 8px;
+  border-radius: 10px;
+  letter-spacing: 0.3px;
+}
+
+.card-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+
+.card-meta { font-size: 11px; color: var(--text-muted); }
+
+/* ─── LEGEND ───────────────────────────────────────────────────── */
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  background: var(--surface-2);
+}
+
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); }
+.legend-swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+/* ─── BAR CHART ────────────────────────────────────────────────── */
+.chart-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 7px; }
+
+.bar-row { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+
+.bar-label {
+  width: 160px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-align: right;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 400;
+}
+
+.bar-track {
+  flex: 1;
+  height: 24px;
+  background: #EEF3FC;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid #C8D9F5;
+  position: relative;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.55s cubic-bezier(.4,0,.2,1);
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  justify-content: flex-end;
+  min-width: 4px;
+  position: relative;
+}
+
+.bar-fill-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: white;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0,0,0,.35);
+}
+/* light bars need dark labels */
+.f-OFF .bar-fill-label,
+.f-fl  .bar-fill-label { color: #1e3a5f; text-shadow: none; }
+
+.bar-num {
+  width: 36px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* ─── SAMSARA BLUE PALETTE (extracted from cloud.samsara.com/internal/bvs-reports) ─── */
+/* 6-stop monochromatic scale: lightest sky → deep navy                                  */
+/* #A0C0F4  #8DB6F7  #4789F4  #3C5A98  #16417F  #0D2B5C                                */
+
+/* Severity fills — mapped to Samsara blue scale by urgency                             */
+.f-RSL   { background: #DC2626; }   /* red        → most critical (Red Stop Lamp)      */
+.f-COMBO { background: #991B1B; }   /* dark red   → multi-lamp (includes RSL)          */
+.f-MIL   { background: #16417F; }   /* deep navy  → malfunction indicator              */
+.f-AWL   { background: #3C5A98; }   /* mid-navy   → warning                            */
+.f-OFF   { background: #8DB6F7; }   /* sky blue   → informational                      */
+.f-blue  { background: #4789F4; }   /* default accent                                   */
+
+/* Make & Model fills — 3-stop spread across the palette                                */
+.f-mack  { background: #16417F; }   /* Mack    → deep navy                             */
+.f-kw    { background: #4789F4; }   /* Kenworth → medium blue                          */
+.f-fl    { background: #8DB6F7; }   /* Freightliner → sky blue                         */
+
+/* ─── DATA TABLE ───────────────────────────────────────────────── */
+.data-table { width: 100%; border-collapse: collapse; }
+
+.data-table thead tr {
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table th {
+  padding: 9px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  border-right: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+}
+.data-table th:last-child { border-right: none; }
+.data-table th:hover { background: #F3F4F6; color: var(--text-secondary); }
+
+.data-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-secondary);
+  vertical-align: middle;
+  border-right: 1px solid var(--border);
+}
+.data-table td:last-child { border-right: none; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: #FAFAFA; }
+
+.td-rank { color: var(--text-faint); font-weight: 500; width: 32px; text-align: center; }
+.td-desc { color: var(--text-primary); font-weight: 400; max-width: 300px; line-height: 1.4; }
+.td-count { font-weight: 600; color: var(--text-primary); text-align: right; width: 70px; }
+.td-bar-cell { width: 160px; }
+
+.inline-bar-bg { background: #EEF3FC; border-radius: 2px; height: 12px; overflow: hidden; border: 1px solid #C8D9F5; }
+.inline-bar-fill { background: #4789F4; height: 100%; transition: width .5s; border-radius: 2px; }
+
+/* Lamp pill */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  letter-spacing: 0.3px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.pill-MIL   { background: var(--mil-bg);   color: var(--mil);   border-color: var(--mil-border); }
+.pill-AWL   { background: var(--awl-bg);   color: var(--awl);   border-color: var(--awl-border); }
+.pill-RSL   { background: var(--rsl-bg);   color: var(--rsl);   border-color: var(--rsl-border); }
+.pill-OFF   { background: var(--off-bg);   color: var(--off);   border-color: var(--off-border); }
+.pill-COMBO { background: var(--combo-bg); color: var(--combo); border-color: var(--combo-border); }
+
+/* ─── EMPTY STATE ──────────────────────────────────────────────── */
+.empty { padding: 32px; text-align: center; color: var(--text-muted); font-size: 12px; }
+
+/* ─── FOOTER ───────────────────────────────────────────────────── */
+.page-footer {
+  margin: 4px 20px 20px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ══════════════════════════════════════════ MAIN -->
+  <div class="main-wrap">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="topbar-breadcrumb">
+        <span>Reports</span>
+        <span class="sep">›</span>
+        <span class="crumb-current">Fault Code Detail</span>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export CSV
+        </button>
+        <button class="topbar-btn primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Schedule Report
+        </button>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <span class="filter-label">Date Range</span>
+      <input type="date" class="date-input" id="date-from" value="2026-04-07" min="2026-04-07" max="2026-04-27">
+      <span style="color:var(--text-muted);font-size:12px;">to</span>
+      <input type="date" class="date-input" id="date-to" value="2026-04-27" min="2026-04-07" max="2026-04-27">
+      <button class="apply-btn" onclick="applyFilter()">Apply</button>
+      <div class="filter-sep"></div>
+      <button class="filter-chip active" onclick="setQuick('all',this)">All Dates</button>
+      <button class="filter-chip" onclick="setQuick('w1',this)">Apr 7–13</button>
+      <button class="filter-chip" onclick="setQuick('w2',this)">Apr 14–20</button>
+      <button class="filter-chip" onclick="setQuick('w3',this)">Apr 21–27</button>
+      <div class="filter-sep"></div>
+      <button class="filter-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        All Vehicles
+      </button>
+      <button class="filter-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        All Severities
+      </button>
+    </div>
+
+    <!-- PAGE BODY -->
+    <div class="page-body">
+
+      <!-- METHODOLOGY BANNER -->
+      <div class="method-banner">
+        <div class="method-icon">ℹ</div>
+        <div class="method-text">
+          <strong>Deduplication active:</strong> Consecutive readings of the same fault code on the same vehicle within a 24-hour window are merged into a single incident. A gap exceeding 24 hours creates a new incident. Raw data: <strong id="raw-display">1,267</strong> rows → <strong id="merged-display">83</strong> unique fault incidents.
+        </div>
+      </div>
+
+      <!-- KPI SUMMARY -->
+      <div class="summary-row">
+        <div class="summary-card c-total">
+          <div class="summary-label">Total Fault Incidents</div>
+          <div class="summary-value" id="kpi-total">—</div>
+          <div class="summary-sub">Unique incidents after deduplication</div>
+          <div class="summary-tag tag-blue-brand">24-hr gap threshold</div>
+        </div>
+        <div class="summary-card c-mil">
+          <div class="summary-label">Critical — RSL</div>
+          <div class="summary-value" id="kpi-rsl">—</div>
+          <div class="summary-sub">Red Stop Lamp</div>
+          <div class="summary-tag tag-red" id="kpi-rsl-pct">—</div>
+        </div>
+        <div class="summary-card c-asset">
+          <div class="summary-label">Top Make &amp; Model</div>
+          <div class="summary-value" id="kpi-mm-count">—</div>
+          <div class="summary-sub" id="kpi-mm-name">—</div>
+          <div class="summary-tag tag-blue" id="kpi-mm-pct">—</div>
+        </div>
+        <div class="summary-card c-asset">
+          <div class="summary-label">Assets Affected</div>
+          <div class="summary-value" id="kpi-assets">—</div>
+          <div class="summary-sub">Vehicles with active faults</div>
+          <div class="summary-tag tag-blue">Sterling Heights</div>
+        </div>
+      </div>
+
+      <!-- REPORT 1: SEVERITY -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-row">
+            
+            <span class="card-title">Fault Incidents by Severity</span>
+          </div>
+          <span class="card-meta" id="r1-meta">—</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-item"><div class="legend-swatch" style="background:#DC2626"></div>RSL — Red Stop Lamp (most critical)</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:#16417F"></div>MIL — Malfunction Indicator Lamp</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:#3C5A98"></div>AWL — Amber Warning Lamp</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:#8DB6F7"></div>OFF — Inactive / Cleared</div>
+        </div>
+        <div class="chart-body" id="chart-sev"></div>
+      </div>
+
+      <!-- REPORT 2: ASSET -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-row">
+            
+            <span class="card-title">Fault Incidents by Asset</span>
+          </div>
+          <span class="card-meta" id="r2-meta">—</span>
+        </div>
+        <div class="chart-body" id="chart-asset"></div>
+      </div>
+
+      <!-- REPORT 3: MAKE & MODEL -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-row">
+            
+            <span class="card-title">Fault Incidents by Make &amp; Model</span>
+          </div>
+          <span class="card-meta" id="r3-meta">—</span>
+        </div>
+        <div class="chart-body" id="chart-mm"></div>
+      </div>
+
+      <!-- REPORT 4: DESCRIPTION TABLE -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-row">
+            
+            <span class="card-title">Fault Incidents by Description</span>
+          </div>
+          <span class="card-meta" id="r4-meta">—</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="td-rank">#</th>
+                <th>Fault Description</th>
+                <th>Severity</th>
+                <th style="text-align:right">Incidents</th>
+                <th>Frequency</th>
+              </tr>
+            </thead>
+            <tbody id="table-desc"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /page-body -->
+
+    <div class="page-footer">
+      <span>Priority Waste — Sterling Heights Fleet &nbsp;·&nbsp; Samsara Fleet Intelligence</span>
+      <span>Fault Code Detail Report &nbsp;·&nbsp; Apr 7–27, 2026 &nbsp;·&nbsp; 24-hr gap deduplication</span>
+    </div>
+
+  </div><!-- /main-wrap -->
+</div><!-- /layout -->
+
+<script>
+// ── DATA ────────────────────────────────────────────────────────
+const DATA = [{"asset":"324","make":"MACK","model":"MRU (TERRAPRO)","make_model":"MACK MRU (TERRAPRO)","lamp":"MIL","description":"Engine Exhaust 1 NOx 1","day":"Apr 7"},{"asset":"324","make":"MACK","model":"MRU (TERRAPRO)","make_model":"MACK MRU (TERRAPRO)","lamp":"MIL","description":"Engine Exhaust 1 NOx 1","day":"Apr 19"},{"asset":"324","make":"MACK","model":"MRU (TERRAPRO)","make_model":"MACK MRU (TERRAPRO)","lamp":"MIL","description":"Manufacturer Assignable SPN","day":"Apr 7"},{"asset":"324","make":"MACK","model":"MRU (TERRAPRO)","make_model":"MACK MRU (TERRAPRO)","lamp":"MIL","description":"Manufacturer Assignable SPN","day":"Apr 19"},{"asset":"324","make":"MACK","model":"MRU (TERRAPRO)","make_model":"MACK MRU (TERRAPRO)","lamp":"MIL","description":"Engine Exhaust Gas Recirculation 1 Mass Flow Rate","day":"Apr 13"},{"asset":"324","make":"MACK","model":"MRU (TERRAPRO)","make_model":"MACK MRU (TERRAPRO)","lamp":"MIL","description":"Engine Exhaust Gas Recirculation 1 Mass Flow Rate","day":"Apr 27"},{"asset":"324","make":"MACK","model":"MRU (TERRAPRO)","make_model":"MACK MRU (TERRAPRO)","lamp":"OFF","description":"Engine Speed","day":"Apr 15"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Manufacturer Assignable SPN","day":"Apr 7"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Manufacturer Assignable SPN","day":"Apr 27"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Manufacturer Assignable SPN","day":"Apr 7"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Manufacturer Assignable SPN","day":"Apr 13"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Manufacturer Assignable SPN","day":"Apr 20"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Manufacturer Assignable SPN","day":"Apr 27"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Rear Axle","day":"Apr 7"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Rear Axle","day":"Apr 27"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"MIL","description":"Aftertreatment 1 DEF Line Heater 2 State","day":"Apr 7"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"MIL","description":"Aftertreatment 1 DEF Line Heater 2 State","day":"Apr 27"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Wheel Sensor ABS Axle 2 Left","day":"Apr 7"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Wheel Sensor ABS Axle 2 Left","day":"Apr 27"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Wheel Sensor ABS Axle 1 Left","day":"Apr 7"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Wheel Sensor ABS Axle 1 Left","day":"Apr 20"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Wheel Sensor ABS Axle 1 Left","day":"Apr 27"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Front Axle Left Wheel Speed","day":"Apr 7"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Front Axle Left Wheel Speed","day":"Apr 20"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Front Axle Left Wheel Speed","day":"Apr 27"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Manufacturer Assignable SPN","day":"Apr 7"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Manufacturer Assignable SPN","day":"Apr 20"},{"asset":"1128","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Manufacturer Assignable SPN","day":"Apr 27"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Engine Speed","day":"Apr 7"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Wheel Sensor ABS Axle 2 Right","day":"Apr 7"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Wheel Sensor ABS Axle 2 Right","day":"Apr 23"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Rear Axle","day":"Apr 7"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Rear Axle","day":"Apr 23"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Manufacturer Assignable SPN","day":"Apr 7"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Manufacturer Assignable SPN","day":"Apr 23"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Source Address 3","day":"Apr 8"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Source Address 3","day":"Apr 10"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Source Address 3","day":"Apr 13"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Source Address 3","day":"Apr 16"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Source Address 3","day":"Apr 21"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Transmission Pressure Switch 2","day":"Apr 8"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Transmission Pressure Switch 2","day":"Apr 10"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Transmission Pressure Switch 2","day":"Apr 13"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Transmission Pressure Switch 2","day":"Apr 16"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Transmission Pressure Switch 2","day":"Apr 21"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"OFF","description":"Illumination Brightness Percent","day":"Apr 9"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Engine Coolant Temperature","day":"Apr 14"},{"asset":"1138","make":"KENWORTH","model":"T880","make_model":"KENWORTH T880","lamp":"AWL","description":"Engine Coolant Temperature","day":"Apr 15"},{"asset":"4668","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"MIL","description":"Engine Coolant Level 1","day":"Apr 8"},{"asset":"4668","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"AWL","description":"Wheel Sensor ABS Axle 2 Left","day":"Apr 8"},{"asset":"4668","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"AWL","description":"Wheel Sensor ABS Axle 2 Right","day":"Apr 8"},{"asset":"4668","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"OFF","description":"Engine Speed","day":"Apr 8"},{"asset":"4668","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"MIL,RSL,AWL","description":"Engine Crankcase Pressure 1","day":"Apr 9"},{"asset":"4668","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"AWL","description":"Transmission Pressure Switch 1","day":"Apr 9"},{"asset":"4668","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"AWL","description":"Transmission Boost Pressure Valve Actuator","day":"Apr 9"},{"asset":"4668","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"MIL","description":"Transmission Output Shaft Speed","day":"Apr 9"},{"asset":"4668","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"MIL","description":"Wheel-Based Vehicle Speed","day":"Apr 9"},{"asset":"4668","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"OFF","description":"Clutch Plates","day":"Apr 9"},{"asset":"4678","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"OFF","description":"Manufacturer Assignable SPN","day":"Apr 7"},{"asset":"4678","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"OFF","description":"Manufacturer Assignable SPN","day":"Apr 27"},{"asset":"4678","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"OFF","description":"Transmission Service Indicator","day":"Apr 7"},{"asset":"4678","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"AWL","description":"Wheel Sensor ABS Axle 2 Left","day":"Apr 7"},{"asset":"4678","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"AWL","description":"Source Address 3","day":"Apr 7"},{"asset":"813019","make":"MACK","model":"LR","make_model":"MACK LR","lamp":"MIL","description":"Aftertreatment 1 Outlet NOx 1","day":"Apr 7"},{"asset":"813019","make":"MACK","model":"LR","make_model":"MACK LR","lamp":"MIL","description":"Aftertreatment 1 SCR Conversion Efficiency","day":"Apr 7"},{"asset":"L7369","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"MIL","description":"Engine Misfire for Multiple Cylinders","day":"Apr 27"},{"asset":"L7369","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"MIL","description":"Engine Cylinder 1 Misfire Rate","day":"Apr 27"},{"asset":"L7369","make":"FREIGHTLINER","model":"M2","make_model":"FREIGHTLINER M2","lamp":"MIL","description":"Engine Cylinder 2 Misfire Rate","day":"Apr 27"},{"asset":"L7499","make":"KENWORTH","model":"L770","make_model":"KENWORTH L770","lamp":"AWL","description":"Manufacturer Assignable SPN","day":"Apr 7"},{"asset":"L7499","make":"KENWORTH","model":"L770","make_model":"KENWORTH L770","lamp":"AWL","description":"Manufacturer Assignable SPN","day":"Apr 7"},{"asset":"L7499","make":"KENWORTH","model":"L770","make_model":"KENWORTH L770","lamp":"AWL","description":"Manufacturer Assignable SPN","day":"Apr 7"},{"asset":"L7499","make":"KENWORTH","model":"L770","make_model":"KENWORTH L770","lamp":"AWL","description":"Manufacturer Assignable SPN","day":"Apr 7"},{"asset":"L7499","make":"KENWORTH","model":"L770","make_model":"KENWORTH L770","lamp":"AWL","description":"Manufacturer Assignable SPN","day":"Apr 20"},{"asset":"L7629","make":"KENWORTH","model":"L770","make_model":"KENWORTH L770","lamp":"AWL","description":"Manufacturer Assignable SPN","day":"Apr 7"},{"asset":"L7629","make":"KENWORTH","model":"L770","make_model":"KENWORTH L770","lamp":"AWL","description":"Manufacturer Assignable SPN","day":"Apr 20"},{"asset":"L7629","make":"KENWORTH","model":"L770","make_model":"KENWORTH L770","lamp":"AWL","description":"Manufacturer Assignable SPN","day":"Apr 22"},{"asset":"L7629","make":"KENWORTH","model":"L770","make_model":"KENWORTH L770","lamp":"RSL","description":"Engine Coolant Level 1","day":"Apr 7"},{"asset":"L7629","make":"KENWORTH","model":"L770","make_model":"KENWORTH L770","lamp":"OFF","description":"Engine Coolant Level 1","day":"Apr 15"},{"asset":"L7629","make":"KENWORTH","model":"L770","make_model":"KENWORTH L770","lamp":"RSL","description":"Engine Protection System Approaching Shutdown","day":"Apr 7"},{"asset":"L7629","make":"KENWORTH","model":"L770","make_model":"KENWORTH L770","lamp":"OFF","description":"Front Axle Left Wheel Speed","day":"Apr 20"},{"asset":"L7629","make":"KENWORTH","model":"L770","make_model":"KENWORTH L770","lamp":"OFF","description":"Manufacturer Assignable SPN","day":"Apr 20"},{"asset":"L7629","make":"KENWORTH","model":"L770","make_model":"KENWORTH L770","lamp":"AWL","description":"Wheel Sensor ABS Axle 1 Left","day":"Apr 20"},{"asset":"L7629","make":"KENWORTH","model":"L770","make_model":"KENWORTH L770","lamp":"OFF","description":"Relative Speed Front Axle Left Wheel","day":"Apr 20"}];
+
+const MONTHS = {Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+function dayToNum(d) { const p=d.split(' '); return MONTHS[p[0]]*100+parseInt(p[1]); }
+function inputToNum(v) { const p=v.split('-'); return parseInt(p[1])*100+parseInt(p[2]); }
+
+let fromNum=407, toNum=427;
+
+function applyFilter(){
+  fromNum=inputToNum(document.getElementById('date-from').value);
+  toNum=inputToNum(document.getElementById('date-to').value);
+  renderAll();
+}
+
+function setQuick(r,btn){
+  document.querySelectorAll('.filter-chip').forEach(b=>{ if(['All Dates','Apr 7–13','Apr 14–20','Apr 21–27'].some(t=>b.textContent.trim()===t)) b.classList.remove('active'); });
+  btn.classList.add('active');
+  const m={all:['2026-04-07','2026-04-27'],w1:['2026-04-07','2026-04-13'],w2:['2026-04-14','2026-04-20'],w3:['2026-04-21','2026-04-27']};
+  document.getElementById('date-from').value=m[r][0];
+  document.getElementById('date-to').value=m[r][1];
+  applyFilter();
+}
+
+function getFiltered(){ return DATA.filter(d=>{ const n=dayToNum(d.day); return n>=fromNum&&n<=toNum; }); }
+
+function count(arr,key){
+  const m={};
+  arr.forEach(r=>{ m[r[key]]=(m[r[key]]||0)+1; });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+}
+
+function lampFill(lamp){
+  if(lamp==='MIL') return 'f-MIL';
+  if(lamp==='AWL') return 'f-AWL';
+  if(lamp==='RSL') return 'f-RSL';
+  if(lamp==='OFF') return 'f-OFF';
+  if(lamp.includes(',')) return 'f-COMBO';
+  return 'f-blue';
+}
+function makeFill(mm){
+  if(mm.startsWith('MACK')) return 'f-mack';
+  if(mm.startsWith('KENWORTH')) return 'f-kw';
+  return 'f-fl';
+}
+
+function renderBars(id, pairs, classFn, maxOverride){
+  const el=document.getElementById(id);
+  if(!pairs.length){ el.innerHTML='<div class="empty">No data in selected range.</div>'; return; }
+  const max=maxOverride||pairs[0][1];
+  el.innerHTML=pairs.map(([label,cnt])=>{
+    const pct=(cnt/max*100).toFixed(1);
+    const showInside=cnt/max>0.12;
+    return `<div class="bar-row"><div class="bar-label" title="${label}">${label}</div><div class="bar-track"><div class="bar-fill ${classFn(label)}" style="width:${pct}%">${showInside?`<span class="bar-fill-label">${cnt}</span>`:''}</div></div><div class="bar-num">${!showInside?cnt:''}</div></div>`;
+  }).join('');
+}
+
+function getLampForDesc(data, desc){
+  const found=data.find(d=>d.description===desc);
+  return found?found.lamp:'OFF';
+}
+
+function renderTable(data){
+  const tbody=document.getElementById('table-desc');
+  const pairs=count(data,'description');
+  if(!pairs.length){ tbody.innerHTML='<tr><td colspan="5" class="empty">No data in selected range.</td></tr>'; return; }
+  const max=pairs[0][1];
+  document.getElementById('r4-meta').textContent=`${pairs.length} unique fault types`;
+  tbody.innerHTML=pairs.map(([desc,cnt],i)=>{
+    const lamp=getLampForDesc(data,desc);
+    const pclass=lamp.includes(',')? 'COMBO' : lamp;
+    return `
+      <tr>
+        <td class="td-rank">${i+1}</td>
+        <td class="td-desc">${desc}</td>
+        <td><span class="pill pill-${pclass}">${lamp}</span></td>
+        <td class="td-count">${cnt}</td>
+        <td class="td-bar-cell">
+          <div class="inline-bar-bg">
+            <div class="inline-bar-fill" style="width:${(cnt/max*100).toFixed(1)}%"></div>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function renderAll(){
+  const data=getFiltered();
+  const total=data.reduce((sum,d)=>sum+d.lamp.split(',').length,0);
+  const assets=new Set(data.map(d=>d.asset)).size;
+
+  // Roll combo lamps into individual counts
+  const sevRaw = {RSL:0, MIL:0, AWL:0, OFF:0};
+  data.forEach(d => {
+    d.lamp.split(',').map(l=>l.trim()).forEach(l => { if(sevRaw[l]!==undefined) sevRaw[l]++; });
+  });
+  const rsl=sevRaw.RSL||0;
+
+  // KPI cards
+  const mmData=count(data,'make_model');
+  document.getElementById('kpi-total').textContent=total;
+  document.getElementById('kpi-rsl').textContent=rsl;
+  document.getElementById('kpi-assets').textContent=assets;
+  document.getElementById('kpi-rsl-pct').textContent=total?`${Math.round(rsl/total*100)}% of incidents`:'—';
+  document.getElementById('merged-display').textContent=total;
+  if(mmData.length){
+    const [topMM, topMMCnt]=mmData[0];
+    document.getElementById('kpi-mm-name').textContent=topMM;
+    document.getElementById('kpi-mm-count').textContent=topMMCnt;
+    document.getElementById('kpi-mm-pct').textContent=total?`${Math.round(topMMCnt/total*100)}% of incidents`:'—';
+  }
+
+  // Severity chart
+  const SEV_ORDER = ['RSL','MIL','AWL','OFF'];
+  const sevData = SEV_ORDER.filter(k => sevRaw[k] > 0).map(k => [k, sevRaw[k]]);
+  const sevMax = sevData.length ? Math.max(...sevData.map(d=>d[1])) : 1;
+  document.getElementById('r1-meta').textContent=`${total} incidents across ${sevData.length} severity type${sevData.length!==1?'s':''}`;
+  renderBars('chart-sev', sevData, lampFill, sevMax);
+
+  const assetData=count(data,'asset');
+  document.getElementById('r2-meta').textContent=`${assetData.length} asset${assetData.length!==1?'s':''}`;
+  renderBars('chart-asset', assetData, ()=>'f-blue');
+
+  document.getElementById('r3-meta').textContent=`${mmData.length} vehicle type${mmData.length!==1?'s':''}`;
+  renderBars('chart-mm', mmData, makeFill);
+
+  renderTable(data);
+}
+
+renderAll();
+</script>
+</body>
+</html>
